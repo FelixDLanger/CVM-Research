@@ -1,19 +1,34 @@
 # Concentric Value Model — Empirical Findings
 
-**Document version:** 1.0 (2026-05-31)
+**Document version:** 1.1 (2026-12-24), corrects version 1.0 (2026-05-31)
 
+-----
+
+## Correction Notice (December 24, 2026)
+
+Version 1.0 overstated the evidence. The averages, the regression coefficients and the sector returns are unchanged. What changes is how much they prove.
+
+|Version 1.0 said|What was wrong|Corrected|
+|---|---|---|
+|The benchmark grew to 320x its starting value and Top-N to 400x (Section 2.2)|The code compounded the full one-year return at every quarter-end, so every year counted four times|4.2x and 4.5x over 8.75 years, or 17.9% and 18.7% a year|
+|All three allocation rules beat the benchmark significantly, p = 0.014, 0.044 and 0.089 (Section 2.2)|The t-test treated 35 overlapping one-year returns as 35 independent observations; neighboring ones share three of their four quarters|p of about 0.23, 0.33 and 0.41; none is significant|
+|Q1 firms beat Q4 firms by 26.1pp in the COVID era, p = 0.027, "robust to all controls" (Section 4)|Q4 holds five or six firm-quarters in the entire US sample; the window has eight overlapping quarters|An observation without a reliable test|
+|CONS_D is Consumer Discretionary (Section 5.2)|In this study CONS_D is Consumer Defensive; the firms named in the explanation belong to CONS_C|Explanation withdrawn|
+|Attribution by sector (Section 2.3)|Overweights were multiplied by the full sector return instead of the return relative to the benchmark; the total was right, the split was not|Technology: 0.67 of the 0.71pp|
+
+The corrected p-values come from a simulation: how often does a series without any effect, but with the same overlap, produce a t-statistic at least this large? The test is in `cvm_research/stats.py` (`overlap_test`) and is checked by `tests/test_overlap.py`. Notebook 03 now prints it next to Newey-West errors and tests on separate years. The regression p-values in Sections 3 and 4 are still those of the May 2026 run. They cluster by quarter-end but do not allow for the overlap, so they are too small; the notebook reports corrected ones on its next run.
 
 -----
 
 ## Executive Summary
 
-This study tests the empirical predictive power of the Concentric Value Model (CVM) across three distinct levels of analysis. The findings collectively support a regime- and aggregation-dependent interpretation of the framework’s predictive validity:
+This study tests the empirical predictive power of the Concentric Value Model (CVM) at three levels of analysis. None of them shows a statistically reliable signal:
 
-1. **Sector-level signal is statistically significant and economically meaningful.** Three independent sector-allocation rules derived from CVM scores produced statistically significant positive excess returns over an equal-weight sector benchmark across a 35-quarter US-only sample.
-1. **Firm-level signal is generally weak in normal market conditions.** Across the pooled 2016-2025 period, CVM quartile rankings do not produce statistically significant differential returns after controlling for sector, size, beta, and regime.
-1. **Firm-level signal is materially significant during crisis periods.** During the COVID-19 crisis and recovery (2020-2021), CVM Q1 firms outperformed Q4 firms by 26.1 percentage points in 1-year forward returns (p=0.027), consistent with academic literature on flight-to-quality dynamics in crisis periods.
+1. **Sector level: ahead on average, not significant.** Three sector-allocation rules derived from CVM scores returned 0.25 to 0.85 percentage points a year more than an equal-weight sector benchmark. Allowing for overlapping returns, the p-values are about 0.23 to 0.41, and the overweight in Technology accounts for nearly all of the difference.
+1. **Firm level: no reliable signal.** Across the pooled 2016-2025 period, CVM quartile rankings do not produce statistically significant differential returns after controlling for sector, size, beta, and regime.
+1. **Crisis period: an observation, not a finding.** In 2020-2021, Q1 firms returned 26.1 percentage points more than Q4 firms, but the comparison rests on a handful of Q4 observations and eight overlapping quarters.
 
-Together, these findings position CVM as a defensible quantitative tool for sector allocation, with material additional value as a crisis-period firm-quality classifier.
+Together, these results support CVM as a structured way to describe and compare company quality. They do not support it as a predictor of returns.
 
 -----
 
@@ -54,7 +69,7 @@ Two findings are notable:
 
 **Finding 1: Financial metrics loads at only 0.2% on PC1.** This is the study’s most distinctive empirical observation. Financial metrics has the highest within-sector standard deviation (17.02 vs ~2-10 for most other dimensions), meaning it varies enormously firm-to-firm even within the same sector. PCA standardizes columns before extracting components, so dimensions with high within-sector variation get their variance distributed across multiple PCs rather than concentrated in PC1. The interpretation is not that financial metrics are unimportant — they are, in fact, the most firm-specific dimension. Rather, financial metrics measure a different axis of quality than what PC1 captures. PC1 is essentially sector-quality identity; financial metrics is firm-specific quality.
 
-**Finding 2: Culture purpose (15.6%) and progressive practices (15.1%) load disproportionately on PC1.** Both dimensions are derived from sector-tier baselines (see methodology), meaning their values are constant for all firms within a sector. They contribute zero within-sector variance and therefore behave as sector-identity proxies. Their elevated PC1 loadings confirm that PC1 is dominated by sector identity rather than per-firm quality differentials.
+**Finding 2: Culture purpose (15.6%) and progressive practices (15.1%) load disproportionately on PC1.** Both dimensions are derived from sector-tier baselines (see methodology), meaning their values are nearly constant within a sector (standard deviations of 0.74 and 0.83). They contribute almost no within-sector variance and therefore behave as sector-identity proxies. Their elevated PC1 loadings confirm that PC1 is dominated by sector identity rather than per-firm quality differentials.
 
 ### 1.3 Global vs US-Only PCA Comparison
 
@@ -68,7 +83,7 @@ The US-only PCA loadings shift in expected directions versus the global panel:
 
 The PCA results inform interpretation of the subsequent predictive analyses in several ways:
 
-1. **PC1 = sector-quality identity.** Predictive results that depend heavily on PC1 are partly measuring sector identity rather than firm-specific quality. This is consistent with what we observe in Audits 1-5 of the regression analysis (Section 4).
+1. **PC1 = sector-quality identity.** Predictive results that depend heavily on PC1 are partly measuring sector identity rather than firm-specific quality. This is consistent with what we observe in Audits 1-5 of the regression analysis (Section 3.1).
 1. **Financial metrics is a separate quality axis.** The framework’s broad composite mixes sector-quality (PC1) with firm-specific quality (PC2-PC3 territory, where financial metrics likely concentrates). Future research could decompose the composite into these axes explicitly.
 1. **The framework has coherent factor structure.** Despite the dimensional heterogeneity, the panel reduces to ~3 meaningful axes explaining 65% of variance. This is the structural validation for treating the composite as a meaningful aggregate rather than a noisy assortment of unrelated dimensions.
 
@@ -78,7 +93,7 @@ The PCA results inform interpretation of the subsequent predictive analyses in s
 
 ### 2.1 Sector-CVM Score and Sector Forward Return
 
-Mean sector composite scores and mean sector 1-year forward returns over the 35-quarter US-only sample (2016-Q1 through 2025-Q4):
+Mean sector composite scores and mean sector 1-year forward returns over the 35 quarterly start dates of the US-only sample (the last is March 31, 2025; each return runs one year beyond its start date):
 
 |Sector|Mean CVM Composite|Mean 1-Yr Forward Return|
 |------|------------------|------------------------|
@@ -94,60 +109,68 @@ Mean sector composite scores and mean sector 1-year forward returns over the 35-
 |MAT   |54.08             |18.06%                  |
 |ENERGY|53.26             |14.34%                  |
 
-The Pearson correlation between sector CVM composite and sector forward return is **+0.519 (p=0.102, n=11 sectors).** OLS slope is **+0.52 percentage points of annual forward return per 1-point increase in mean sector composite.** The sample’s only meaningful sector-level outlier is CONS_D, which is rated highly by the framework (driven by elevated D8 culture and D9 progressive baselines) but produced the lowest realized sector return in the sample. This anomaly is discussed in Section 4.2.
+CONS_C is Consumer Cyclical and CONS_D Consumer Defensive. RE, UTIL and MAT are represented by one company each, ENERGY by three.
 
-### 2.2 Portfolio Backtest — All Three Allocation Rules Significant
+The Pearson correlation between sector CVM composite and sector forward return is **+0.519 (p=0.102, n=11 sectors)**, and the OLS slope is +0.52 percentage points of annual forward return per 1-point increase in mean sector composite. The correlation is not significant and rests on one sector: without Technology it is -0.05 (p=0.88). The clearest outlier is CONS_D, which the framework rates highly but which had the lowest return in the sample (Section 5.2).
 
-Three CVM-derived sector-allocation rules are tested against an equal-weight-sector benchmark over 35 quarterly observations:
+### 2.2 Portfolio Backtest: Ahead on Average, Not Significant
 
-|Rule                  |Mean Return|Excess vs Benchmark|t-statistic|p-value    |
-|----------------------|-----------|-------------------|-----------|-----------|
-|Equal-weight benchmark|18.66%     |—                  |—          |—          |
-|Top-N (±5pp)          |19.51%     |**+0.85pp**        |+1.75      |**0.089*** |
-|Equal-overlay (±3pp)  |19.17%     |**+0.51pp**        |+2.59      |**0.014****|
-|Score-proportional    |18.91%     |**+0.25pp**        |+2.09      |**0.044****|
+Three CVM-derived sector-allocation rules are compared with an equal-weight-sector benchmark at 35 quarterly start dates:
 
-All three rules produce statistically significant positive excess returns. The conservative Equal-overlay specification is the most statistically robust (p=0.014), reflecting consistent modest signal with low standard deviation. The more concentrated Top-N rule achieves higher absolute excess (+0.85pp) but with lower statistical reliability (p=0.089). Compounded over the 35-quarter sample, the Equal-weight benchmark grew to 320x its starting value; the Top-N portfolio grew to 400x — a 25% higher terminal value with modest annual tilts.
+|Rule                  |Mean Return|Excess vs Benchmark|t-statistic|p, ordinary t-test (v1.0)|p, allowing for overlap|
+|----------------------|-----------|-------------------|-----------|-------------------------|-----------------------|
+|Equal-weight benchmark|18.66%     |—                  |—          |—                        |—                      |
+|Top-N (±5pp)          |19.51%     |+0.85pp            |+1.75      |0.089                    |**0.41**               |
+|Equal-overlay (±3pp)  |19.17%     |+0.51pp            |+2.59      |0.014                    |**0.23**               |
+|Score-proportional    |18.91%     |+0.25pp            |+2.09      |0.044                    |**0.33**               |
 
-The result replicates across three different allocation methodologies, materially strengthening defensibility against the criticism that the finding is methodology-dependent.
+All three rules were ahead of the benchmark on average, but the difference cannot be told apart from chance. Each observation is a one-year return, measured every quarter, so neighboring observations share three of their four quarters and the 35 observations cover about nine separate years. The ordinary t-test ignores this. In a simulation with the same overlap and no effect at all, it still reports p < 0.05 in 34% of samples, and t-statistics as large as the three above appear in 41%, 23% and 33% of them.
+
+The three rules use the same scores and the same returns. Their agreement shows that the result does not depend on how the tilt is built. It is not independent confirmation.
+
+Over the 8.75 years covered by the 35 start dates, the equal-weight benchmark grew to 4.2x its starting value (17.9% a year) and the Top-N portfolio to 4.5x (18.7% a year), a 5.7% higher terminal value. The level is flattered by the universe, which consists of companies that are among the largest today.
 
 ### 2.3 Sector Attribution
 
-Decomposing the Top-N portfolio’s +0.71pp annual excess return by sector contribution:
+Decomposing the Top-N portfolio’s excess return on sample averages. A sector contributes its average overweight times its return relative to the benchmark (18.66%):
 
-|Sector        |Avg Overweight|Avg Sector Return|Contribution  |
-|--------------|--------------|-----------------|--------------|
-|TECH          |+5.00pp       |32.06%           |**+1.60pp**   |
-|HC            |+3.72pp       |14.61%           |+0.54pp       |
-|COMM          |+2.86pp       |17.87%           |+0.51pp       |
-|CONS_D        |+3.00pp       |13.90%           |+0.42pp       |
-|FIN           |-0.28pp       |21.08%           |-0.06pp       |
-|INDUS         |-0.57pp       |19.96%           |-0.11pp       |
-|CONS_C        |-0.86pp       |24.10%           |-0.21pp       |
-|UTIL          |-2.00pp       |14.81%           |-0.30pp       |
-|RE            |-2.57pp       |14.49%           |-0.37pp       |
-|MAT           |-3.28pp       |18.06%           |-0.59pp       |
-|ENERGY        |-5.00pp       |14.34%           |-0.72pp       |
-|**Net excess**|              |                 |**+0.71pp/yr**|
+|Sector        |Avg Overweight|Avg Sector Return|Relative to Benchmark|Contribution  |
+|--------------|--------------|-----------------|---------------------|--------------|
+|TECH          |+5.00pp       |32.06%           |+13.40pp             |**+0.67pp**   |
+|ENERGY        |-5.00pp       |14.34%           |-4.32pp              |+0.22pp       |
+|RE            |-2.57pp       |14.49%           |-4.17pp              |+0.11pp       |
+|UTIL          |-2.00pp       |14.81%           |-3.85pp              |+0.08pp       |
+|MAT           |-3.28pp       |18.06%           |-0.60pp              |+0.02pp       |
+|FIN           |-0.28pp       |21.08%           |+2.42pp              |-0.01pp       |
+|INDUS         |-0.57pp       |19.96%           |+1.30pp              |-0.01pp       |
+|COMM          |+2.86pp       |17.87%           |-0.79pp              |-0.02pp       |
+|CONS_C        |-0.86pp       |24.10%           |+5.44pp              |-0.05pp       |
+|CONS_D        |+3.00pp       |13.90%           |-4.76pp              |-0.14pp       |
+|HC            |+3.72pp       |14.61%           |-4.05pp              |-0.15pp       |
+|**Net excess**|              |                 |                     |**+0.71pp/yr**|
 
-**Honest attribution finding:** Tech alone contributes +1.60pp of the +0.71pp net excess. The framework’s largest correct call (overweight Tech, the highest-return sector) drives the result. The Tech-Energy spread (Tech +1.60pp − Energy +0.72pp = +0.88pp combined) accounts for substantially more than 100% of the net annual excess. The framework’s calls on FIN, INDUS, and CONS_C were *wrong* directionally — these sectors had high returns that the framework’s score did not anticipate.
+**Attribution finding:** Technology accounts for 0.67 of the 0.71 percentage points. The other ten calls add up to +0.04pp: the underweights in ENERGY, RE and UTIL added 0.40pp, and the remaining calls, above all the overweights in HC and CONS_D, took nearly all of it back. The calls on FIN, INDUS, and CONS_C were *wrong* directionally: these sectors beat the benchmark, and the framework’s score did not anticipate it.
 
-This attribution is consistent with a “concentrated bet on Tech being a high-quality sector during a tech-favorable decade” interpretation. The framework’s broader sector ranking is approximately correct but the magnitude of excess is dependent on the Tech-Energy dispersion of the study window.
+The excess here is 0.71pp rather than the 0.85pp of Section 2.2 because a decomposition on sample averages leaves out how weights and returns move together over time (0.14pp).
+
+This attribution is consistent with a “concentrated bet on Tech being a high-quality sector during a tech-favorable decade” interpretation. Beyond that one call, the sector ranking shows no relation to returns in this sample.
 
 -----
 
 ## 3. Firm-Level Findings — Pooled Sample
 
+The p-values in this section cluster by quarter-end and do not allow for the overlap of one-year returns. They are too small; the coefficients are unaffected.
+
 ### 3.1 Continuous Composite Regression
 
 The primary specification regresses 1-year forward returns on composite score with full controls:
 
-|Sample                        |Composite Coefficient|p-value    |
+|Sample                        |Composite Coefficient|p (v1.0)   |
 |------------------------------|---------------------|-----------|
-|Global (200 firms, 3,668 obs) |-0.41                |**0.040****|
-|US-only (100 firms, 3,260 obs)|-0.33                |0.093*     |
+|Global (200 firms, 3,668 obs) |-0.41                |0.040      |
+|US-only (100 firms, 3,260 obs)|-0.33                |0.093      |
 
-The composite coefficient is *marginally negative* in both samples and statistically significant at p<0.05 in the global panel. Read literally: a 1-point increase in composite score is associated with 0.33-0.41 percentage points *lower* annual forward return, controlling for sector, size, beta, and regime.
+The composite coefficient is *negative* in both samples. Read literally: a 1-point increase in composite score is associated with 0.33-0.41 percentage points *lower* annual forward return, controlling for sector, size, beta, and regime. Because these p-values ignore the overlap of the returns, the significance is overstated in both rows. The global panel is not an independent check either: 3,260 of its 3,668 observations (89%) are the US sample.
 
 This finding requires careful interpretation. Three readings are defensible:
 
@@ -183,59 +206,63 @@ The composite-excluding-D8/D9 specification produces a marginally tighter p-valu
 
 ## 4. Firm-Level Findings — Sub-Period Decomposition
 
-The pooled null result masks substantial regime variation. The quartile dummy regression re-estimated within each of three regimes:
+The quartile dummy regression re-estimated within each of three regimes. The p-values are those of the May 2026 run and do not allow for overlap:
 
-|Period                |Q1 vs Reference|p-value  |Significance|
-|----------------------|---------------|---------|------------|
-|Pre-COVID (2016-2019) |-7.99pp        |0.18     |n.s.        |
-|COVID era (2020-2021) |**+26.10pp**   |**0.027**|****        |
-|Inflation+ (2022-2025)|-6.30pp        |0.53     |n.s.        |
+|Period                |Q1 vs Reference|p-value (v1.0)|
+|----------------------|---------------|--------------|
+|Pre-COVID (2016-2019) |-7.99pp        |0.18          |
+|COVID era (2020-2021) |+26.10pp       |0.027         |
+|Inflation+ (2022-2025)|-6.30pp        |0.53          |
 
-**The COVID-era finding is the strongest within-firm result in the study.** During the COVID crisis and recovery, high-CVM US firms outperformed low-CVM US firms by 26.1 percentage points in 1-year forward returns, with statistical significance at p<0.05. The 95% confidence interval excludes zero. This finding is robust to all controls (sector, size, beta, country, regime).
+**The COVID-era number is the largest in the study and the least reliable.** During the COVID crisis and recovery, high-CVM US firms returned 26.1 percentage points more over one year than the comparison group. Three things keep this from being a finding:
 
-The finding is consistent with the academic literature on flight-to-quality dynamics: in periods of high uncertainty and market stress, firms with strong fundamentals (balance sheet strength, ownership stability, operational efficiency, sector resilience) materially outperform firms without these characteristics. The CVM framework captures these characteristics in its dimension construction.
+- **The comparison group is tiny.** The reference is Q4, which holds only five or six firm-quarters in the entire US sample. The coefficient compares a broad group with one or two companies.
+- **The window is short.** Eight quarter-ends of overlapping one-year returns cover about two to three separate years.
+- **The p-value is too small.** It uses the normal distribution. With eight clusters, a t-distribution with seven degrees of freedom gives 0.062, before any allowance for overlap.
 
-The pre-COVID and post-2022 sub-periods produce point estimates that are negative and not statistically significant. The pooled near-null result reflects the cancellation of these opposing regime effects.
+The direction fits the literature on flight to quality, in which firms with strong fundamentals hold up better under stress. This sample cannot confirm it for CVM. The balanced comparisons in Section 3.3, on the pooled sample, show no difference.
+
+The pre-COVID and post-2022 sub-periods produce point estimates that are negative and not statistically significant.
 
 -----
 
 ## 5. Discussion
 
-### 5.1 The Three-Layer Result Structure
+### 5.1 What the Results Support
 
-The findings produce a coherent if nuanced empirical story:
+- **Sector level:** the tilts were ahead of the benchmark on average, by a margin that chance explains and that comes almost entirely from Technology.
+- **Firm level (pooled):** within-sector firm-quality differentials are approximately efficiently priced. The framework does not produce significant firm-selection alpha.
+- **Firm level (crisis):** the point estimate is large and points in the expected direction, but the sample cannot test it.
 
-- **Sector level:** CVM provides statistically significant signal. Higher-CVM sectors earn higher returns. Allocation rules based on the framework produce significant excess returns.
-- **Firm level (normal times):** Within-sector firm-quality differentials are approximately efficiently priced. The framework does not produce significant firm-selection alpha in normal market conditions.
-- **Firm level (crisis):** During market stress, the framework captures genuine firm-quality differentials that predict returns at materially significant magnitudes.
+The firm-level null fits efficient pricing of publicly observable quality. The crisis estimate would fit the regime-dependent quality factor of Asness, Frazzini and Pedersen (2019) if a larger sample confirmed it.
 
-This three-layer interpretation aligns with the Asness, Frazzini, Pedersen (2019) literature on the regime-dependent quality factor, with the Fama-French line of research on sector premia, and with the broader practitioner literature on flight-to-quality dynamics.
+### 5.2 The Consumer Defensive Outlier
 
-### 5.2 The Consumer Discretionary Anomaly
+CONS_D is the most striking outlier in the sector-level analysis: high CVM composite (64.85, 4th highest) but lowest realized sector return (13.90%). In this study CONS_D stands for Consumer Defensive: Walmart, Procter & Gamble, Costco, Coca-Cola, PepsiCo, Philip Morris International and Altria. The framework rates the sector highly for its financial metrics, financial engineering and macro environment, where its baselines are the highest of all sectors. Steady sectors tend to lag in a strong market, and the benchmark returned 18.66% a year.
 
-CONS_D is the most striking outlier in the sector-level analysis: high CVM composite (64.85, 4th highest) but lowest realized sector return (13.90%). Investigation of underlying composition reveals that CONS_D in the panel is heavy in NKE, MCD, SBUX, HD, LOW — names that struggled in the 2022-2024 consumer-spending slowdown. The framework’s high rating reflects strong sector-tier baselines on D8 (culture) and D9 (progressive practices), which did not anticipate operating performance challenges.
+This highlights a real limitation of structural scoring for forward-return prediction: quality describes a company, not the return its price still offers.
 
-This anomaly highlights a real limitation of sector-tier baseline scoring for forward-return prediction: structural sector quality scores do not capture cyclical demand dynamics. A more refined framework with sub-sector granularity would likely correct this.
+*Version 1.0 read the label as Consumer Discretionary and explained the low return with NKE, MCD, SBUX, HD and LOW. Those firms belong to CONS_C (Consumer Cyclical), which returned 24.10%, the second-highest of all sectors.*
 
 ### 5.3 The Negative Composite Coefficient
 
-The marginal negative coefficient on continuous composite (p=0.04 global, p=0.09 US-only) is the most counterintuitive finding. Three explanations were considered:
+The negative coefficient on continuous composite (p=0.04 global, p=0.09 US-only, before allowing for overlap) is the most counterintuitive result. Three explanations were considered:
 
 1. Mean reversion at high composite valuations
 1. Efficient pricing of observable quality
 1. Sector-correlation absorption
 
-The robustness check excluding sector FE (Audit 5) supports interpretation 3: composite-without-sector-FE has coefficient +0.03 (p=0.67), suggesting that sector identity absorbs nearly all of the composite’s apparent signal. Within sectors, the small negative coefficient likely reflects mild mean-reversion at the high end. This finding is consistent with extensive prior literature on quality-factor performance and does not weaken the framework’s positioning as a sector allocator.
+The robustness check excluding sector FE (Audit 5) supports interpretation 3: composite-without-sector-FE has coefficient +0.03 (p=0.67), suggesting that sector identity absorbs nearly all of the composite’s apparent signal. Within sectors, the small negative coefficient likely reflects mild mean-reversion at the high end. Since the coefficient is not reliably different from zero, it should not be read as a contrarian signal.
 
 ### 5.4 Implications for Framework Positioning
 
-The empirical results suggest that CVM functions primarily as a **sector-quality classifier** with secondary value as a **crisis-period firm-quality selector**. This is a defensible practical positioning:
+The results support using CVM as a **structured way to assess company quality**, not as a forecasting tool:
 
-- **For sector allocation:** the framework provides actionable, statistically robust signal under conservative implementation (Equal-overlay rule, p=0.014).
-- **For crisis-period stock selection:** the framework captures genuine firm-level differentials when market stress is high.
+- **For sector allocation:** no reliable signal. The tilts were ahead by 0.25 to 0.85 percentage points a year, driven by one sector and statistically indistinguishable from zero.
+- **For crisis-period stock selection:** a hypothesis worth testing on more than one crisis, not a result.
 - **For normal-period stock selection:** the framework does not produce significant outperformance; within-sector quality is approximately priced in.
 
-This positioning aligns the framework with how practitioners typically use quality factors (as one input among several, with regime-aware weighting), rather than as a standalone stock-picking signal.
+This matches how practitioners typically use quality frameworks: as one input among several that makes a judgment explicit and comparable.
 
 -----
 
@@ -243,10 +270,16 @@ This positioning aligns the framework with how practitioners typically use quali
 
 The findings are subject to the limitations enumerated in the methodology section. The most consequential for interpretation:
 
+- **Overlapping returns.** One-year returns measured every quarter overlap. Corrected p-values for the sector rules come from a simulation; the regression p-values are still uncorrected (see the Correction Notice).
+- **Exploratory sector test.** The sector backtest was added after the firm-level results were known. It was not specified in advance.
+- **Thin sectors.** RE, UTIL and MAT are one company each and ENERGY three, so four of the eleven “sectors” are single-company or near-single-company returns.
+- **Survivorship.** The universe consists of current index members, which lifts average returns across the whole panel.
+- **Layer weights.** The study was run with weights of 22% for corporate positioning and 18% for the organizational core. The paper and the public tool use 25% and 15%. The difference moves the composite by at most 0.6 points in the 18 reference cases and leaves the order of the sector baselines unchanged.
+- **Dividend-adjusted valuation inputs.** Market capitalization, P/E and P/B use the dividend-adjusted price, which understates past values for firms that have paid dividends since.
 - **Geographic scope.** Primary findings are US-only. Generalization to other geographies, particularly emerging market Asia where the author’s research interest is concentrated, requires separate empirical validation.
-- **Regime specificity.** The 2016-2025 window includes one major crisis (COVID) and is dominated by a tech-favorable bull market regime. The sector-allocation finding may not generalize to extended periods of tech underperformance.
-- **Snapshot ownership data.** D6 and D7 use point-in-time data, not historical 13F aggregation. The cross-sectional ranking captured here is the variation used in quartile assignment, but within-firm time-series ownership dynamics are not detected.
-- **Sector-tier sector-correlation.** D8 and D9 introduce sector-correlated signal into the composite. The robustness check excluding these dimensions produces a marginally tighter result, suggesting some sector contamination but not enough to invalidate the broader findings.
+- **Regime specificity.** The 2016-2025 window includes one major crisis (COVID) and is dominated by a tech-favorable bull market regime. The averages may not generalize to extended periods of tech underperformance.
+- **Look-ahead in four dimensions.** D6 and D7 use one current ownership snapshot per firm, held constant over the whole period, and the D8 and D9 sector baselines come from recent sector reports. Past scores therefore contain information from after the observation date. Changes in ownership over time are not captured.
+- **Sector-tier sector-correlation.** D8 and D9 introduce sector-correlated signal into the composite. The robustness check excluding these dimensions produces a marginally tighter result, suggesting some sector contamination.
 - **No transaction-cost modeling.** The sector backtest does not account for transaction costs, taxes, or market-impact frictions. Realized portfolio returns would be lower in live implementation.
 
 -----
@@ -259,15 +292,15 @@ This study leaves substantial empirical territory open for follow-up work. We id
 
 ### 7.1 Geographic Generalization
 
-The primary analysis is US-only. The global 200-firm robustness check uses sector-baseline scoring for non-US firms on D6 and D7, limiting interpretation. A natural extension is replication on a paid-data European panel (Refinitiv or Bloomberg coverage of Stoxx 600 or FTSE 350) and an APAC panel (TSE Prime, KOSPI 200, HSI), with per-firm ownership and ESG data of comparable quality to the US sub-sample. This would test whether the sector-allocation finding generalizes beyond the US tech-favorable regime that dominated 2016-2025.
+The primary analysis is US-only. The global 200-firm robustness check uses sector-baseline scoring for non-US firms on D6 and D7, limiting interpretation. A natural extension is replication on a paid-data European panel (Refinitiv or Bloomberg coverage of Stoxx 600 or FTSE 350) and an APAC panel (TSE Prime, KOSPI 200, HSI), with per-firm ownership and ESG data of comparable quality to the US sub-sample. This would test whether there is a sector-allocation signal outside the US tech-favorable regime that dominated 2016-2025.
 
 ### 7.2 Extended Time Horizon
 
-The 9-year study window is dominated by post-GFC bull-market conditions with one major crisis (COVID 2020-2021). A 20-year or 30-year extended panel (2000-2025) would include multiple distinct regimes — the 2000-2002 dot-com bust, the 2008-2009 financial crisis, the 2010-2015 recovery, and the post-2020 inflation period. This would test the crisis-period firm-selection finding (Section 4) across multiple stress episodes rather than just COVID.
+The 9-year study window is dominated by post-GFC bull-market conditions with one major crisis (COVID 2020-2021). A 20-year or 30-year extended panel (2000-2025) would include multiple distinct regimes — the 2000-2002 dot-com bust, the 2008-2009 financial crisis, the 2010-2015 recovery, and the post-2020 inflation period. This would test the crisis-period hypothesis (Section 4) across multiple stress episodes rather than just COVID.
 
 ### 7.3 Sub-Sector Granularity
 
-The Consumer Discretionary anomaly (Section 5.2) shows that broad sector-tier baselines miss cyclical demand dynamics within a sector. A natural refinement is to use GICS sub-industry (8-digit) rather than sector (4-digit) for D8 and D9 baselines. This would distinguish, for example, “discretionary retail” from “discretionary durables” from “discretionary services,” each with different operational and ESG profiles. Sub-sector granularity would also enable more precise sector-allocation rules.
+Broad sector-tier baselines give very different businesses the same score. A natural refinement is to use GICS sub-industry (8-digit) rather than sector (4-digit) for D8 and D9 baselines. This would distinguish, for example, “discretionary retail” from “discretionary durables” from “discretionary services,” each with different operational and ESG profiles. Sub-sector granularity would also enable more precise sector-allocation rules.
 
 ### 7.4 Composite Weighting Optimization
 
@@ -283,11 +316,11 @@ This study uses 1-year forward total return as the dependent variable. Three alt
 
 ### 7.6 Time-Series Ownership Data
 
-The current implementation uses point-in-time yfinance snapshots for D6 and D7 (institutional and insider ownership). True historical 13F-aggregated institutional ownership requires multi-day fan-out across thousands of filer-level filings per quarter. Implementing this — likely via a paid Bloomberg or Refinitiv API — would enable within-firm time-series variation in ownership to be detected. This may meaningfully strengthen firm-level predictive findings, particularly in periods where ownership changes are themselves diagnostic (e.g., institutional accumulation preceding price appreciation).
+The current implementation uses one current yfinance snapshot per firm for D6 and D7 (institutional and insider ownership). True historical 13F-aggregated institutional ownership requires multi-day fan-out across thousands of filer-level filings per quarter. Implementing this — likely via a paid Bloomberg or Refinitiv API — would enable within-firm time-series variation in ownership to be detected. This may meaningfully strengthen firm-level predictive findings, particularly in periods where ownership changes are themselves diagnostic (e.g., institutional accumulation preceding price appreciation).
 
 ### 7.7 Out-of-Sample 2026 Validation
 
-The study window ends 2025-Q4. As 2026 data accumulates, an out-of-sample test of the v2.5 framework on 2026-2027 forward returns would provide the cleanest validation of whether the in-sample findings persist. We commit to publishing an annual update of the sector-allocation backtest as new data becomes available.
+The study window ends 2025-Q4. As 2026 data accumulates, an out-of-sample test of the v2.5 framework on 2026-2027 forward returns would provide the cleanest test of whether the framework carries any signal. We commit to publishing an annual update of the sector-allocation backtest as new data becomes available.
 
 ### 7.8 Regime-Dependent Sector Baselines
 
@@ -295,7 +328,7 @@ The CVM framework as currently calibrated captures regime context partially but 
 
 However, the framework’s sector baselines for D8 (culture purpose), D9 (progressive practices), and the sector component of D10 (macro environment) are **static across regimes**. They reflect structural sector quality under prevailing conditions but do not adjust when the macro environment shifts. The 2016-2025 calibration implicitly encodes a disinflationary, tech-favorable, ESG-positive regime: TECH receives a high D9 baseline (78) partly because the Sustainalytics 2024 industry reports score it favorably; ENERGY receives a low D9 baseline (38) for the inverse reason.
 
-If the macroeconomic regime shifts to stagflation, reflation, or a commodity-favorable cycle, sectors with currently low CVM baselines (energy, materials, defense-exposed industrials) may earn forward returns disproportionate to their static framework scores. The 2016-2025 sector-allocation finding (Section 2) would systematically underweight precisely the sectors that outperform in a regime change.
+If the macroeconomic regime shifts to stagflation, reflation, or a commodity-favorable cycle, sectors with currently low CVM baselines (energy, materials, defense-exposed industrials) may earn forward returns disproportionate to their static framework scores. The allocation rules (Section 2) would systematically underweight precisely the sectors that outperform in a regime change.
 
 A natural extension is **regime-conditional sector baselines** that adjust D8, D9, and the sector-component of D10 based on detected macro regime. Methodologically, this requires:
 
@@ -309,6 +342,6 @@ This extension would address a real limitation of the current framework: regime-
 
 ## 8. Conclusion
 
-The Concentric Value Model demonstrates statistically significant sector-allocation signal and crisis-period firm-quality signal across a 35-quarter US-only sample. Pooled firm-level returns do not show statistically significant CVM-quartile differentiation outside of crisis periods, consistent with efficient-market pricing of publicly observable quality characteristics.
+Across 35 quarterly start dates, the Concentric Value Model shows no statistically reliable predictive signal at sector or firm level. Its sector tilts were ahead of an equal-weight benchmark on average, but by a margin that chance explains and that one sector, Technology, accounts for. Firm-level quartiles do not separate future winners from losers, consistent with efficient-market pricing of publicly observable quality characteristics. The large crisis-period difference rests on too few observations to count as evidence.
 
-The framework’s practical value is in (a) supporting sector-tilt portfolio construction with modest, consistent alpha, and (b) identifying firms with material crisis-period resilience. These findings support the framework’s continued development as a tool for institutional asset allocation rather than primarily for retail stock selection.
+The framework’s practical value is in making an assessment of company quality explicit, structured and comparable. Whether it also anticipates returns is an open question that needs a longer sample, more firms per sector and a test specified in advance.

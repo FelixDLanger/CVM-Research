@@ -6,7 +6,10 @@ Implements:
     beta, regime dummies). Zero-variance dummies are dropped automatically
     before estimation to avoid silent collinearity failures.
   - Quartile portfolio aggregation and Q1-minus-Q4 spread series
-  - Cluster-robust standard errors (clustered by quarter-end date)
+  - Cluster-robust standard errors (clustered by quarter-end date), or
+    Driscoll-Kraay errors that also allow for overlapping return windows
+  - Growth paths and significance tests for one-year returns measured every
+    quarter (overlapping windows)
   - Sharpe-ratio and risk-adjusted return helpers
   - Significance stars and clean DataFrame outputs for the thesis appendix
 """
@@ -73,10 +76,98 @@ def add_regime_dummies(panel: pd.DataFrame, date_col: str = "as_of") -> pd.DataF
 
 
 # ============================================================================
+# OVERLAPPING ONE-YEAR RETURNS
+# ============================================================================
+#
+# forward_return_pct is a ONE-YEAR return, measured at EVERY quarter-end. Two
+# neighbouring observations therefore share three of their four quarters:
+#   - Growth: each quarter-end may add only one quarter's worth of its one-year
+#     return, (1 + r)^(1/4). Compounding r itself counts every year four times.
+#   - Significance: 35 overlapping observations hold the information of about
+#     nine separate years. An ordinary t-test treats them as 35 separate ones and
+#     finds "significance" far too often (34% of the time at a nominal 5%, with no
+#     effect present).
+
+HORIZON_QUARTERS = 4
+
+
+def growth_path(one_year_returns_pct, horizon: int = HORIZON_QUARTERS):
+    """Growth of 1.0 implied by one-year returns (in %) measured every quarter.
+
+    Accepts a Series or a DataFrame in date order, without gaps.
+    """
+    return ((1 + one_year_returns_pct / 100) ** (1 / horizon)).cumprod()
+
+
+def _naive_t(x: np.ndarray) -> np.ndarray:
+    """Ordinary one-sample t-statistic along the last axis."""
+    return x.mean(-1) / (x.std(-1, ddof=1) / np.sqrt(x.shape[-1]))
+
+
+def _newey_west_t(x: np.ndarray, lags: int) -> float:
+    """t-statistic of the mean with Newey-West (Bartlett) standard errors."""
+    n, d = len(x), x - x.mean()
+    lrv = d @ d / n
+    for k in range(1, lags + 1):
+        lrv += 2 * (1 - k / (lags + 1)) * (d[k:] @ d[:-k]) / n
+    return float(x.mean() / np.sqrt(lrv / n)) if lrv > 0 else float("nan")
+
+
+def overlap_test(excess_pct, horizon: int = HORIZON_QUARTERS,
+                 draws: int = 200_000, seed: int = 42) -> dict:
+    """Is the mean of overlapping one-year excess returns different from zero?
+
+    Returns the ordinary t-test (for comparison only) and three answers that
+    respect the overlap:
+      p_overlap     the headline: how often a series WITHOUT any effect, built from
+                    independent quarters with the same overlap, produces a
+                    t-statistic at least this large
+      nw_p          Newey-West errors with horizon-1 lags; still too generous in a
+                    sample this short, so read it as a lower bound
+      phases        ordinary t-tests on the separate (non-overlapping) years, one
+                    per possible starting quarter
+    """
+    from scipy import stats as st
+
+    x = pd.Series(excess_pct).dropna().to_numpy(dtype=float)
+    n = len(x)
+    if n < 2 * horizon:
+        raise ValueError(f"need at least {2 * horizon} observations, got {n}")
+
+    if not x.std() > 0:
+        raise ValueError("the excess returns do not vary; there is nothing to test")
+
+    t = float(_naive_t(x))
+    nw = _newey_west_t(x, horizon - 1)
+
+    rng = np.random.default_rng(seed)
+    hits = done = 0
+    while done < draws:
+        m = min(20_000, draws - done)
+        c = np.cumsum(rng.standard_normal((m, n + horizon - 1)), axis=1)
+        c = np.concatenate([np.zeros((m, 1)), c], axis=1)
+        hits += int((np.abs(_naive_t(c[:, horizon:] - c[:, :-horizon])) >= abs(t)).sum())
+        done += m
+
+    phases = []
+    for k in range(horizon):
+        y = x[k::horizon]
+        ty = float(_naive_t(y))
+        phases.append({"start": k + 1, "n": len(y), "mean": float(y.mean()), "t": ty,
+                       "p": float(2 * st.t.sf(abs(ty), len(y) - 1))})
+
+    return {"n": n, "mean": float(x.mean()), "sd": float(x.std(ddof=1)),
+            "naive_t": t, "naive_p": float(2 * st.t.sf(abs(t), n - 1)),
+            "nw_t": nw, "nw_p": float(2 * st.t.sf(abs(nw), n - 1)),
+            "p_overlap": hits / draws, "phases": phases}
+
+
+# ============================================================================
 # REGRESSION HELPERS
 # ============================================================================
 
-def _drop_zero_variance_dummies(df: pd.DataFrame, candidate_cols: list[str]) -> list[str]:
+def _drop_zero_variance_dummies(df: pd.DataFrame, candidate_cols: list[str],
+                                verbose: bool = True) -> list[str]:
     """Return the subset of candidate columns that have variance > 0.
 
     A dummy with no variance (all 1s or all 0s) is perfectly collinear with
@@ -94,9 +185,30 @@ def _drop_zero_variance_dummies(df: pd.DataFrame, candidate_cols: list[str]) -> 
             dropped.append((c, "zero variance"))
             continue
         keep.append(c)
-    if dropped:
+    if dropped and verbose:
         print(f"  ⚠ Dropped controls (zero variance or missing): {dropped}")
     return keep
+
+
+def _fit(model, df: pd.DataFrame, cluster_by: str, cov: str):
+    """Fit with the requested standard errors.
+
+    cov="cluster"         clustered by quarter-end: firms of one quarter move together.
+                          Does NOT cover the overlap between neighbouring quarters.
+    cov="driscoll-kraay"  the same, plus correlation across the three following
+                          quarter-ends that one-year returns share. Needs a long
+                          panel; with a handful of quarters no error estimate is
+                          reliable.
+    """
+    if cluster_by not in df.columns:
+        return model.fit(cov_type="HC1")
+    if cov == "cluster":
+        return model.fit(cov_type="cluster", cov_kwds={"groups": df[cluster_by]})
+    if cov == "driscoll-kraay":
+        time = pd.factorize(pd.to_datetime(df[cluster_by]), sort=True)[0]
+        return model.fit(cov_type="hac-groupsum",
+                         cov_kwds={"time": time, "maxlags": HORIZON_QUARTERS - 1})
+    raise ValueError(f"unknown cov: {cov!r}")
 
 
 def run_panel_regression(
@@ -105,6 +217,7 @@ def run_panel_regression(
     composite_col: str = "composite",
     cluster_by: str = "as_of",
     verbose: bool = True,
+    cov: str = "cluster",
 ):
     """Estimate forward_return_pct ~ composite + 5 controls.
 
@@ -117,7 +230,8 @@ def run_panel_regression(
                      + covid_regime         # 2020 dummy
                      + inflation_regime     # 2022-2023 dummy
 
-    Standard errors clustered by quarter-end date.
+    Standard errors clustered by quarter-end date, or Driscoll-Kraay with
+    cov="driscoll-kraay" (see _fit). The coefficients are the same either way.
     Returns the fitted statsmodels OLS results object.
     """
     if not HAS_STATSMODELS:
@@ -132,8 +246,7 @@ def run_panel_regression(
     # Identify available controls, dropping zero-variance ones
     candidate_controls = ["sector", "country", "log_mcap", "beta",
                           "covid_regime", "inflation_regime"]
-    active_controls = _drop_zero_variance_dummies(df, candidate_controls) if verbose else \
-                      [c for c in candidate_controls if c in df.columns]
+    active_controls = _drop_zero_variance_dummies(df, candidate_controls, verbose)
 
     # Build formula
     parts = [f"{return_col} ~ {composite_col}"]
@@ -152,12 +265,7 @@ def run_panel_regression(
     if verbose:
         print(f"  N after NA-drop: {len(df)}")
 
-    model = smf.ols(formula, data=df)
-    if cluster_by in df.columns:
-        results = model.fit(cov_type="cluster", cov_kwds={"groups": df[cluster_by]})
-    else:
-        results = model.fit(cov_type="HC1")
-    return results
+    return _fit(smf.ols(formula, data=df), df, cluster_by, cov)
 
 
 def run_quartile_dummy_regression(
@@ -166,6 +274,7 @@ def run_quartile_dummy_regression(
     reference_quartile: str = "auto",
     cluster_by: str = "as_of",
     verbose: bool = True,
+    cov: str = "cluster",
 ):
     """Regress forward return on quartile dummies + controls.
 
@@ -208,8 +317,7 @@ def run_quartile_dummy_regression(
 
     candidate_controls = ["sector", "country", "log_mcap", "beta",
                           "covid_regime", "inflation_regime"]
-    active_controls = _drop_zero_variance_dummies(df, candidate_controls) if verbose else \
-                      [c for c in candidate_controls if c in df.columns]
+    active_controls = _drop_zero_variance_dummies(df, candidate_controls, verbose)
 
     parts = [f"{return_col} ~ C(quartile, Treatment(reference='{reference_quartile}'))"]
     for c in active_controls:
@@ -226,11 +334,11 @@ def run_quartile_dummy_regression(
     if verbose:
         print(f"  N after NA-drop: {len(df)}")
 
-    model = smf.ols(formula, data=df)
-    results = model.fit(cov_type="cluster", cov_kwds={"groups": df[cluster_by]}) \
-              if cluster_by in df.columns else model.fit(cov_type="HC1")
-    # Stash the reference for downstream interpretation
+    results = _fit(smf.ols(formula, data=df), df, cluster_by, cov)
+    # Stash the reference and its size for downstream interpretation: a coefficient
+    # measured against a handful of observations is a description, not a finding
     results._cvm_reference_quartile = reference_quartile
+    results._cvm_reference_n = int((df["quartile"] == reference_quartile).sum())
     return results
 
 
@@ -239,7 +347,10 @@ def run_quartile_dummy_regression(
 # ============================================================================
 
 def annualized_sharpe(quarterly_returns: pd.Series, rf_quarterly: float = 0.0) -> float:
-    """Sharpe from quarterly returns (in %). Annualize by ×√4."""
+    """Sharpe from QUARTERLY returns (in %). Annualize by ×√4.
+
+    Not for forward_return_pct: that is a one-year return, so its mean / std is
+    annual already."""
     excess = quarterly_returns.dropna() - rf_quarterly
     if len(excess) < 2 or excess.std() == 0:
         return float("nan")

@@ -2,7 +2,17 @@
 
 **Empirical validation of the Concentric Value Model**
 
-Companion research repository to [`concentric-value-model`](https://github.com/FelixDLanger/concentric-value-model). Contains doctoral-research code that empirically tests the framework against 10 years of historical fundamentals.
+Companion research repository to [`Concentric_Value_Model`](https://github.com/FelixDLanger/Concentric_Value_Model). Contains doctoral-research code that empirically tests the framework against 10 years of historical fundamentals.
+
+> **Correction, December 24, 2026.** Version 1.0 of the findings overstated two results. The benchmark grew to about 4.2x its starting value over the sample, not 320x. And the excess returns of the three sector-allocation rules are not statistically significant once overlapping one-year returns are taken into account (p of about 0.23, 0.33 and 0.41 instead of 0.014, 0.044 and 0.089). Details: [Correction Notice](Findings/CVM%20Findings.md#correction-notice-december-24-2026).
+
+## Findings in brief
+
+- **Sector tilts** were ahead of an equal-weight benchmark by 0.25 to 0.85 percentage points a year. The difference is not significant and comes almost entirely from Technology.
+- **Individual stocks:** the score does not separate future winners from losers.
+- **Crisis period (2020-2021):** a large difference in the expected direction, on too few observations to count as evidence.
+
+The framework structures a judgment about company quality. The study gives no reliable evidence that it predicts returns. Full text: [`Findings/`](Findings).
 
 ## Research questions
 
@@ -11,21 +21,21 @@ Companion research repository to [`concentric-value-model`](https://github.com/F
 
 ## Methodology — what makes this work defensible
 
-**Point-in-time discipline.** Every firm-quarter observation uses only data publicly available at that quarter-end (filtered via SimFin's `publish_date`). No look-ahead bias.
+**Point-in-time fundamentals.** Financial statements enter only once they were published (filtered via SimFin's `publish_date`). Four of the ten dimensions are not point-in-time: insider and institutional ownership are one current snapshot per firm, and the sector baselines for culture and progressive practices come from recent sector reports. Both are applied to all past quarters, so past scores contain later information.
 
-**Engine parity.** The Python scoring engine (`cvm_research/scoring.py`) is a byte-for-byte port of the JavaScript engine in the public tool (build `2026-05-11.r` and later). Parity is verified by `tests/test_parity.py` — 18 representative test cases must agree within ±1 point per dimension/layer/composite. **Parity holds against the actual production JS** (not just my reference implementation), confirmed by extracting `computeDimensions`, `computeLayerScores`, `computeComposite` and the constants directly from `index.html` and running them under Node.js. This means the empirical analysis is validating *the framework as published*, not a parallel implementation.
+**Engine parity.** The Python scoring engine (`cvm_research/scoring.py`) is a port of the public tool's JavaScript engine as it stood when the study was run. `tests/test_parity.py` compares the two on 18 reference cases, within ±1 point per dimension, layer and composite. One difference has arisen since: the tool now weights corporate positioning at 25% and the organizational core at 15%, as the paper does, while the study was run with 22% and 18%. That moves the composite by at most 0.6 points in the 18 cases.
 
 **Proper derivations.** PE, PB, market_cap, and beta are properly computed (price × shares; 252-day trailing regression for beta), not approximated. ROE uses trailing-twelve-month net income, not crude quarterly × 4 annualization.
 
 **All five controls.** Sector fixed effects, country fixed effects, log market cap, market beta, and regime dummies for COVID-2020 + the 2022–2023 inflation/hiking cycle. Zero-variance dummies are explicitly dropped before estimation to avoid silent collinearity failures.
 
-**Cluster-robust standard errors.** Clustered by `as_of` quarter — accounts for cross-sectional correlation in same-quarter forward returns.
+**Standard errors that fit the data.** Clustered by `as_of` quarter for firms that move together, and Driscoll-Kraay or simulation-based tests for one-year returns that overlap from quarter to quarter (`cvm_research/stats.py`, checked by `tests/test_overlap.py`).
 
 **Trading-day calendar.** Forward returns use pandas business-day offsets (BDay × 252), not calendar-day approximations that drift on weekends.
 
 ## Sample
 
-200 publicly listed firms (S&P top 100, EuroStoxx + UK top 50, Nikkei top 20, APAC ex-Japan top 30) × 40 quarter-ends (2016-Q1 through 2025-Q4) = up to **8,000 firm-quarter observations**. Effective sample after NA-dropping on regression inputs typically ~6,000–7,000.
+200 publicly listed firms (S&P top 100, EuroStoxx + UK top 50, Nikkei top 20, APAC ex-Japan top 30) × 40 quarter-ends (2016-Q1 through 2025-Q4) = up to **8,000 firm-quarter observations**. The regressions use the **3,668** with complete data and a full one-year return, **3,260** of them US firms. The US sample is the primary one.
 
 ## Files
 
@@ -37,15 +47,20 @@ cvm-research/
 ├── notebooks/
 │   ├── 01_simfin_pipeline.ipynb       # Point-in-time data assembly + forward returns
 │   ├── 02_pca_analysis.ipynb          # Q-B: empirical layer weights + parity verification
-│   └── 03_backtest_regression.ipynb   # Q-A: framework alpha with all 5 controls
+│   └── 03_backtest_regression.ipynb   # Q-A: framework alpha, sector backtest, corrected inference
 ├── cvm_research/                      # shared Python module
 │   ├── __init__.py
-│   ├── scoring.py                     # Byte-for-byte port of JS scoring engine
+│   ├── scoring.py                     # Port of the JS scoring engine
+│   ├── ownership_enrichment.py        # Insider and institutional ownership snapshots
 │   ├── pit_data.py                    # Point-in-time data assembly
-│   └── stats.py                       # Panel regression utilities
+│   └── stats.py                       # Panel regressions, tests for overlapping returns
+├── Findings/
+│   ├── CVM Findings.md                # Results and correction notice
+│   └── CVM Methodology.md             # Data, variables, specifications, limitations
 ├── tests/
 │   ├── js_reference.js                # JS scoring engine (Node.js CLI)
-│   └── test_parity.py                 # Python vs JS parity test (18 cases)
+│   ├── test_parity.py                 # Python vs JS parity test (18 cases)
+│   └── test_overlap.py                # Growth and significance with overlapping returns
 └── thesis_appendix/                   # generated tables/charts (gitignored content)
 ```
 
@@ -57,16 +72,15 @@ cvm-research/
 4. Open `notebooks/01_simfin_pipeline.ipynb` → Runtime → Run all
 5. Repeat for notebooks 02 and 03
 
-Full step-by-step guide: see the setup guide shipped with this release.
-
-## Running parity test locally (requires Node.js)
+## Running the tests locally
 
 ```bash
 cd cvm-research
-python tests/test_parity.py
+python tests/test_parity.py     # requires Node.js
+python tests/test_overlap.py
 ```
 
-All 18 cases should report `✓ passed`. If any case fails, the Python engine has drifted from the JS reference; do not run empirical analysis until parity is restored.
+All 18 parity cases should pass. If any case fails, the Python engine has drifted from the JS reference; do not run empirical analysis until parity is restored.
 
 ## Limitations
 
@@ -82,22 +96,25 @@ Honest about what this study does and doesn't address:
 
 - **Sample selection.** The 200-firm reference universe was selected to represent investable mega-cap and large-cap firms across major markets. Results may not generalise to small caps, micro caps, or emerging-market frontier names.
 
-- **Survivorship bias.** SimFin includes delisted firms in its historical data, mitigating but not eliminating survivorship effects. The 200-firm reference universe is itself defined ex-post; a fully survivorship-free study would require constructing the universe at each quarter-end from a contemporaneously-defined index membership list. The framework alpha estimate should be interpreted with this in mind.
+- **Survivorship bias.** The 200-firm universe consists of today's large companies, so firms that were delisted or acquired during the study are not included. This lifts average returns across the whole panel. A survivorship-free study would have to build the universe at each quarter-end from the index membership of that date.
+
+- **Overlapping returns and thin sectors.** The 35 quarter-ends with a full one-year return cover about nine separate years. Real estate, utilities and materials are one US company each.
 
 ## Data sources
 
-- **Fundamentals:** [SimFin](https://simfin.com) — accessed under SimFin's free-tier license for academic research. Bulk CSVs are not redistributed in this repository.
+- **Fundamentals:** [SimFin](https://simfin.com) — accessed through a paid Start tier subscription. Bulk CSVs are not redistributed in this repository.
+- **Ownership snapshots (US firms):** Yahoo Finance, through the `yfinance` library.
 - **Country macro:** [World Bank Open Data](https://data.worldbank.org) — public API, no key required.
 - **Sector reference baselines:** internal to the CVM framework; see `index.html` in the public tool repo for source.
 
 ## Citing this work
 
-> Langer, F. (forthcoming). *Concentric Value Model: A modernised extension of Benjamin Graham's defensive criteria.* DBA thesis, GlobalNxt University.
+> Langer, F. D. (2026). *The Concentric Value Model: A Modernized Extension of Benjamin Graham's Value Criteria.* SSRN working paper. https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6846940
 
 ## Status
 
-- **Phase 1** (public tool): live at [github.com/FelixDLanger/concentric-value-model](https://github.com/FelixDLanger/concentric-value-model)
-- **Phase 2** (this repo): private during thesis development; transitions to public on thesis submission
+- **Public tool:** [live](https://felixdlanger.github.io/Concentric_Value_Model/), source at [Concentric_Value_Model](https://github.com/FelixDLanger/Concentric_Value_Model)
+- **This repository:** public. The results of May 2026 are corrected as described above. A re-run of notebook 03 on the original data will replace the simulated p-values and add corrected ones for the regressions.
 
 ## Disclaimer
 
@@ -105,7 +122,17 @@ This is academic research code structured to meet the methodological expectation
 
 ## Changelog
 
-**v2.1 (audit fixes — current)**
+**v2.6.0 (December 24, 2026) — corrections**
+- **Growth paths:** each quarter-end now adds a quarter of its one-year return, (1 + r)^(1/4). Before, the full one-year return was compounded every quarter.
+- **Significance of the sector rules:** `overlap_test` allows for overlapping one-year returns; notebook 03 reports it next to the ordinary t-test.
+- **Regressions:** optional Driscoll-Kraay errors (`cov="driscoll-kraay"`). Controls without variation are now dropped in every run, not only in verbose ones.
+- **Smaller fixes in notebook 03:** Sharpe ratio and spread no longer annualize one-year returns a second time; the information ratio uses the volatility of the excess return; the attribution uses returns relative to the benchmark; the size of each comparison group is printed.
+- **Parity test:** the JavaScript reference held superseded baselines for progressive practices and failed 17 of 18 cases. Refreshed; all 18 pass.
+- **Documents:** findings and methodology corrected (version 1.1), and this README.
+
+**v2.5 (May 2026)** — study version: US-only analysis as primary sample, robustness audits, sector backtest
+
+**v2.1 (audit fixes)**
 - **Phase 1 reconciliation:** the public tool's `index.html` had a latent bug where `sec.id === 'X'` evaluated to `undefined` (the `SECTOR_BASELINES` entries have no `id` field), so sector-conditional anchors in `computeDimensions` silently fell through to defaults. Phase 1 build `2026-05-11.r` corrects this — anchors now reference `stock.sector` directly. Phase 2 Python and Phase 1 production JS now agree across all 18 parity test cases.
 - **Banks + insurance schema (audit item #2):** Notebook 01 now loads SimFin's specialized statement schemas for financial-sector firms (`load_income_banks`, `load_income_insurance`, etc.). Without this, ~41 FIN-sector tickers (20% of the universe) silently fell back to baseline scoring.
 - **Forward-return horizon validation (audit item #3):** `forward_total_return` now returns None when the target end-date is unreachable in the price data, eliminating late-sample partial-horizon bias.
