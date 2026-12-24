@@ -24,7 +24,7 @@ The corrected p-values come from a simulation: how often does a series without a
 
 This study tests the empirical predictive power of the Concentric Value Model (CVM) at three levels of analysis. None of them shows a statistically reliable signal:
 
-1. **Sector level: ahead on average, not significant.** Three sector-allocation rules derived from CVM scores returned 0.25 to 0.85 percentage points a year more than an equal-weight sector benchmark. Allowing for overlapping returns, the p-values are about 0.23 to 0.41, and the overweight in Technology accounts for nearly all of the difference.
+1. **Sector level: ahead on average, not significant.** Three sector-allocation rules derived from CVM scores returned 0.25 to 0.85 percentage points a year more than an equal-weight sector benchmark. Allowing for overlapping returns, the p-values are about 0.23 to 0.41. In the Top-N rule, the overweight in Technology accounts for nearly all of the difference.
 1. **Firm level: no reliable signal.** Across the pooled 2016-2025 period, CVM quartile rankings do not produce statistically significant differential returns after controlling for sector, size, beta, and regime.
 1. **Crisis period: an observation, not a finding.** In 2020-2021, Q1 firms returned 26.1 percentage points more than Q4 firms, but the comparison rests on a handful of Q4 observations and eight overlapping quarters.
 
@@ -230,7 +230,7 @@ The pre-COVID and post-2022 sub-periods produce point estimates that are negativ
 
 ### 5.1 What the Results Support
 
-- **Sector level:** the tilts were ahead of the benchmark on average, by a margin that chance explains and that comes almost entirely from Technology.
+- **Sector level:** the tilts were ahead of the benchmark on average, by a margin that chance can explain. In the Top-N rule, almost all of it comes from Technology.
 - **Firm level (pooled):** within-sector firm-quality differentials are approximately efficiently priced. The framework does not produce significant firm-selection alpha.
 - **Firm level (crisis):** the point estimate is large and points in the expected direction, but the sample cannot test it.
 
@@ -258,7 +258,7 @@ The robustness check excluding sector FE (Audit 5) supports interpretation 3: co
 
 The results support using CVM as a **structured way to assess company quality**, not as a forecasting tool:
 
-- **For sector allocation:** no reliable signal. The tilts were ahead by 0.25 to 0.85 percentage points a year, driven by one sector and statistically indistinguishable from zero.
+- **For sector allocation:** no reliable signal. The tilts were ahead by 0.25 to 0.85 percentage points a year, statistically indistinguishable from zero and, in the Top-N rule, driven by one sector.
 - **For crisis-period stock selection:** a hypothesis worth testing on more than one crisis, not a result.
 - **For normal-period stock selection:** the framework does not produce significant outperformance; within-sector quality is approximately priced in.
 
@@ -342,6 +342,6 @@ This extension would address a real limitation of the current framework: regime-
 
 ## 8. Conclusion
 
-Across 35 quarterly start dates, the Concentric Value Model shows no statistically reliable predictive signal at sector or firm level. Its sector tilts were ahead of an equal-weight benchmark on average, but by a margin that chance explains and that one sector, Technology, accounts for. Firm-level quartiles do not separate future winners from losers, consistent with efficient-market pricing of publicly observable quality characteristics. The large crisis-period difference rests on too few observations to count as evidence.
+Across 35 quarterly start dates, the Concentric Value Model shows no statistically reliable predictive signal at sector or firm level. Its sector tilts were ahead of an equal-weight benchmark on average, but by a margin that chance can explain and that, in the Top-N rule, one sector accounts for: Technology. Firm-level quartiles do not separate future winners from losers, consistent with efficient-market pricing of publicly observable quality characteristics. The large crisis-period difference rests on too few observations to count as evidence.
 
 The framework’s practical value is in making an assessment of company quality explicit, structured and comparable. Whether it also anticipates returns is an open question that needs a longer sample, more firms per sector and a test specified in advance.

@@ -8,7 +8,7 @@ Companion research repository to [`Concentric_Value_Model`](https://github.com/F
 
 ## Findings in brief
 
-- **Sector tilts** were ahead of an equal-weight benchmark by 0.25 to 0.85 percentage points a year. The difference is not significant and comes almost entirely from Technology.
+- **Sector tilts** were ahead of an equal-weight benchmark by 0.25 to 0.85 percentage points a year. The difference is not significant. In the Top-N rule, the one broken down by sector, almost all of it comes from Technology.
 - **Individual stocks:** the score does not separate future winners from losers.
 - **Crisis period (2020-2021):** a large difference in the expected direction, on too few observations to count as evidence.
 
