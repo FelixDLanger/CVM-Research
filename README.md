@@ -109,7 +109,7 @@ Honest about what this study does and doesn't address:
 
 ## Citing this work
 
-> Langer, F. D. (2026). *The Concentric Value Model: A Modernized Extension of Benjamin Graham's Value Criteria.* SSRN working paper. https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6846940
+> Langer, F. D. (2026). *The Concentric Value Model - A Modern Framework for Evaluating Public Companies and Stock Price Performance for Contemporary Capital Markets.* SSRN working paper. https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6846940
 
 ## Status
 
