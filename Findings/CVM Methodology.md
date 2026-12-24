@@ -1,8 +1,8 @@
 # Concentric Value Model — Empirical Methodology
 
-**Document version:** 1.1 (2026-12-24), corrects version 1.0 (2026-05-31)
+**Document version:** 1.2 (2026-12-24), corrects version 1.0 (2026-05-31)
 
-Version 1.1 brings this document in line with the code that produced the results: number of sectors (1), beta and prices (2.4), layer weights (3.1), quartile cutoffs (3.2), regime dummies (3.3), and the treatment of overlapping returns (4.1, 4.5). No result was changed by these edits. The corrections to the results are in `CVM Findings.md`.
+Versions 1.1 and 1.2 bring this document in line with the code and the archived panel that produced the results: number of sectors (1), data coverage (2.1), beta and prices (2.4), layer weights (3.1), quartile cutoffs (3.2), regime dummies (3.3), and the treatment of overlapping returns (4.1, 4.5). No result was changed by these edits. The corrections to the results are in `CVM Findings.md`.
 
 -----
 
@@ -25,8 +25,8 @@ The dependent variable is the 1-year forward total return measured from the as-o
 Quarterly fundamental data for 6 of the 10 CVM dimensions (macro environment, financial metrics, financial engineering, technology adoption, strategic transformation, market dynamics) is sourced from SimFin’s bulk US, EU, and Asia datasets via paid Start tier subscription. Coverage:
 
 - Reporting quarters: 40 per firm (2016-Q1 through 2025-Q4)
-- Fundamental coverage: 51.8% of observations have complete fundamentals
-- Forward-return coverage: 47.7% of observations have realized 1-year forward returns
+- Fundamental coverage: 51.3% of the 8,000 firm-quarters have a market capitalization (US: 91.2%), 38.3% an operating margin (US: 70.4%), and 27.4% all seven ratios used (US: 50.3%). Where an input is missing, the score stays at its sector baseline
+- Forward-return coverage: 47.2% of firm-quarters have a realized 1-year forward return (US: 84.0%)
 - Validation: independent recomputation against publicly available financial data confirmed accuracy on a random sample of 20 firms
 
 Raw data is cached to Google Drive and reproduced from local cache for replication purposes.
@@ -69,13 +69,13 @@ The composite score is computed as the weighted average of the 10 dimension scor
 - Organizational core: 18% (culture purpose, progressive practices)
 - Market dynamics: 5% (market dynamics)
 
-These are the weights in `cvm_research/scoring.py`, with which every result was produced. The paper and, since October 2026, the public tool use 25% for corporate positioning and 15% for the organizational core. The difference moves the composite by at most 0.6 points in the 18 reference cases and leaves the order of the sector baselines unchanged.
+These are the weights in `cvm_research/scoring.py`, with which every result was produced. The paper and, since October 2026, the public tool use 25% for corporate positioning and 15% for the organizational core. In the panel, the difference moves the composite by 0.2 points on average and 1.3 at most, and the sector rules and the composite regression lead to the same conclusions with either set.
 
 The layer weights are theory-driven and not derived from empirical data.
 
 ### 3.2 Quartile Assignment
 
-Firms are assigned by fixed cutoffs of the composite score: Q1 from 70, Q2 from 58, Q3 from 45, and Q4 below 45. “Quartile” is therefore a label, not a quarter of the sample. The groups differ widely in size, and Q4 contains only five or six US observations.
+Firms are assigned by fixed cutoffs of the composite score: Q1 from 70, Q2 from 58, Q3 from 45, and Q4 below 45. “Quartile” is therefore a label, not a quarter of the sample. The groups differ widely in size, and Q4 contains only five US observations.
 
 ### 3.3 Regime Dummies
 
@@ -108,7 +108,7 @@ forward_return_pct ~ composite
                    + inflation_regime
 ```
 
-Standard errors are clustered by as-of quarter, which allows for correlation between firms in the same quarter. It does not cover the correlation between neighboring quarters that overlapping one-year returns create, so the reported p-values are too small. Notebook 03 therefore also reports Driscoll-Kraay standard errors with three lags. Country fixed effect is omitted in US-only regressions due to zero variance.
+Standard errors are clustered by as-of quarter, which allows for correlation between firms in the same quarter. It does not cover the correlation between neighboring quarters that overlapping one-year returns create, so p-values based on them are too small. The findings therefore also report Driscoll-Kraay standard errors with three lags, which cover both. Country fixed effect is omitted in US-only regressions due to zero variance.
 
 ### 4.2 Quartile Dummy Regression
 
@@ -178,7 +178,7 @@ The following limitations are disclosed transparently and discussed in Section 7
 1. **Transaction costs and frictions.** Sector portfolio backtest does not model transaction costs, taxes, or market-impact frictions. Realized live-trading returns would be lower than reported backtest returns.
 1. **Overlapping returns.** One-year returns measured every quarter are not independent observations. The 35 quarter-ends cover about nine separate years, which limits what any test on this sample can establish.
 1. **Thin sectors.** Real estate, utilities and materials are represented by one US company each, energy by three.
-1. **Statistical power on Q4.** The empirical Q4 quartile contains only 5-6 observations in the US-only sample, limiting power for Q1-vs-Q4 quartile comparisons. The above-median binary specification is included as a more statistically powerful alternative.
+1. **Statistical power on Q4.** The empirical Q4 quartile contains only five observations in the US-only sample, limiting power for Q1-vs-Q4 quartile comparisons. The above-median binary specification is included as a more statistically powerful alternative.
 
 -----
 

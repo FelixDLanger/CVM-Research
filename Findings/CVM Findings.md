@@ -1,22 +1,23 @@
 # Concentric Value Model — Empirical Findings
 
-**Document version:** 1.1 (2026-12-24), corrects version 1.0 (2026-05-31)
+**Document version:** 1.2 (2026-12-24), corrects version 1.0 (2026-05-31)
 
 -----
 
 ## Correction Notice (December 24, 2026)
 
-Version 1.0 overstated the evidence. The averages, the regression coefficients and the sector returns are unchanged. What changes is how much they prove.
+Version 1.0 overstated the evidence. The averages, the coefficients of the composite and the sector returns are unchanged. What changes is how much they prove. Version 1.2 adds the figures of a complete re-run on the archived panel: it confirms the corrections and moves a few smaller numbers (last row).
 
 |Version 1.0 said|What was wrong|Corrected|
 |---|---|---|
 |The benchmark grew to 320x its starting value and Top-N to 400x (Section 2.2)|The code compounded the full one-year return at every quarter-end, so every year counted four times|4.2x and 4.5x over 8.75 years, or 17.9% and 18.7% a year|
 |All three allocation rules beat the benchmark significantly, p = 0.014, 0.044 and 0.089 (Section 2.2)|The t-test treated 35 overlapping one-year returns as 35 independent observations; neighboring ones share three of their four quarters|p of about 0.23, 0.33 and 0.41; none is significant|
-|Q1 firms beat Q4 firms by 26.1pp in the COVID era, p = 0.027, "robust to all controls" (Section 4)|Q4 holds five or six firm-quarters in the entire US sample; the window has eight overlapping quarters|An observation without a reliable test|
+|Q1 firms beat Q4 firms by 26.1pp in the COVID era, p = 0.027, "robust to all controls" (Section 4)|Q4 holds five firm-quarters in the entire US sample, four of them in this window; the window has eight overlapping quarters|An observation without a reliable test|
 |CONS_D is Consumer Discretionary (Section 5.2)|In this study CONS_D is Consumer Defensive; the firms named in the explanation belong to CONS_C|Explanation withdrawn|
 |Attribution by sector (Section 2.3)|Overweights were multiplied by the full sector return instead of the return relative to the benchmark; the total was right, the split was not|Technology: 0.67 of the 0.71pp|
+|Smaller figures in Sections 1 and 3|They differed slightly from the archived panel|Q1 against Q4: -6.18pp, not -5.94pp; five PCA loadings and two variance shares move by 0.1 points; financial metrics has the second-highest within-sector spread, not the highest|
 
-The corrected p-values come from a simulation: how often does a series without any effect, but with the same overlap, produce a t-statistic at least this large? The test is in `cvm_research/stats.py` (`overlap_test`) and is checked by `tests/test_overlap.py`. Notebook 03 now prints it next to Newey-West errors and tests on separate years. The regression p-values in Sections 3 and 4 are still those of the May 2026 run. They cluster by quarter-end but do not allow for the overlap, so they are too small; the notebook reports corrected ones on its next run.
+The corrected p-values come from a simulation: how often does a series without any effect, but with the same overlap, produce a t-statistic at least this large? The test is in `cvm_research/stats.py` (`overlap_test`) and is checked by `tests/test_overlap.py`. Notebook 03 prints it next to Newey-West errors and tests on separate years. The firm-level p-values in Section 3 are now given twice: clustered by quarter-end, as in version 1.0, and with Driscoll-Kraay standard errors, which also allow for the overlap. The three windows in Section 4 are too short for such a correction, so their p-values are too small.
 
 -----
 
@@ -42,9 +43,9 @@ Principal Component Analysis on the standardized US-only panel (~4,000 firm-quar
 
 - **PC1: 38.9% of variance**
 - **PC2: 14.7% of variance**
-- **PC3: 11.2% of variance**
+- **PC3: 11.3% of variance**
 - **Cumulative PC1-PC3: 64.8% of variance**
-- **Cumulative PC1-PC5: 82.0% of variance**
+- **Cumulative PC1-PC5: 82.1% of variance**
 
 The first principal component captures over a third of total dimensional variance, and the first three components together explain nearly two-thirds. This indicates that the 10 dimensions are not orthogonal but share substantial common structure — a finding consistent with multi-dimensional quality frameworks generally, where dimensions like financial metrics, tech adoption, and management stake naturally covary at the firm level.
 
@@ -54,28 +55,28 @@ PC1 loadings (normalized absolute values, in percentage terms) reveal that the d
 
 |Dimension                |Proposed Weight|Empirical PC1 Loading (US-only)|
 |-------------------------|---------------|-------------------------------|
-|Ownership structure      |12.5%          |10.5%                          |
+|Ownership structure      |12.5%          |10.4%                          |
 |Management stake         |12.5%          |11.5%                          |
-|Strategic transformation |11.0%          |8.2%                           |
+|Strategic transformation |11.0%          |8.1%                           |
 |**Tech adoption**        |11.0%          |**15.9%**                      |
-|Financial metrics        |10.0%          |**0.2%**                       |
+|Financial metrics        |10.0%          |**0.1%**                       |
 |Macro environment        |10.0%          |5.8%                           |
-|Financial engineering    |10.0%          |5.7%                           |
+|Financial engineering    |10.0%          |5.6%                           |
 |**Culture purpose**      |9.0%           |**15.6%**                      |
-|**Progressive practices**|9.0%           |**15.1%**                      |
+|**Progressive practices**|9.0%           |**15.2%**                      |
 |Market dynamics          |5.0%           |11.7%                          |
 
 Two findings are notable:
 
-**Finding 1: Financial metrics loads at only 0.2% on PC1.** This is the study’s most distinctive empirical observation. Financial metrics has the highest within-sector standard deviation (17.02 vs ~2-10 for most other dimensions), meaning it varies enormously firm-to-firm even within the same sector. PCA standardizes columns before extracting components, so dimensions with high within-sector variation get their variance distributed across multiple PCs rather than concentrated in PC1. The interpretation is not that financial metrics are unimportant — they are, in fact, the most firm-specific dimension. Rather, financial metrics measure a different axis of quality than what PC1 captures. PC1 is essentially sector-quality identity; financial metrics is firm-specific quality.
+**Finding 1: Financial metrics loads at only 0.1% on PC1.** This is the study’s most distinctive empirical observation. Financial metrics has the second-highest within-sector standard deviation (17.02; only strategic transformation is higher, at 23.86, and the other eight lie below 10), meaning it varies enormously firm-to-firm even within the same sector. PCA standardizes columns before extracting components, so dimensions with high within-sector variation get their variance distributed across multiple PCs rather than concentrated in PC1. The interpretation is not that financial metrics are unimportant — they are, in fact, one of the two most firm-specific dimensions. Rather, financial metrics measure a different axis of quality than what PC1 captures. PC1 is essentially sector-quality identity; financial metrics is firm-specific quality.
 
-**Finding 2: Culture purpose (15.6%) and progressive practices (15.1%) load disproportionately on PC1.** Both dimensions are derived from sector-tier baselines (see methodology), meaning their values are nearly constant within a sector (standard deviations of 0.74 and 0.83). They contribute almost no within-sector variance and therefore behave as sector-identity proxies. Their elevated PC1 loadings confirm that PC1 is dominated by sector identity rather than per-firm quality differentials.
+**Finding 2: Culture purpose (15.6%) and progressive practices (15.2%) load disproportionately on PC1.** Both dimensions are derived from sector-tier baselines (see methodology), meaning their values are nearly constant within a sector (standard deviations of 0.74 and 0.83). They contribute almost no within-sector variance and therefore behave as sector-identity proxies. Their elevated PC1 loadings confirm that PC1 is dominated by sector identity rather than per-firm quality differentials.
 
 ### 1.3 Global vs US-Only PCA Comparison
 
 The US-only PCA loadings shift in expected directions versus the global panel:
 
-- Ownership structure rises from 8.6% (global) to 10.5% (US-only), reflecting the per-firm enrichment for US firms via yfinance ownership snapshots.
+- Ownership structure rises from 8.5% (global) to 10.4% (US-only), reflecting the per-firm enrichment for US firms via yfinance ownership snapshots.
 - Tech adoption rises from 14.8% to 15.9%, indicating cleaner sector identification with uniform US data quality.
 - Other dimensions remain relatively stable, with the persistent low loading on financial metrics confirming this is not a global-data artifact but a real structural finding.
 
@@ -140,13 +141,13 @@ Decomposing the Top-N portfolio’s excess return on sample averages. A sector c
 |ENERGY        |-5.00pp       |14.34%           |-4.32pp              |+0.22pp       |
 |RE            |-2.57pp       |14.49%           |-4.17pp              |+0.11pp       |
 |UTIL          |-2.00pp       |14.81%           |-3.85pp              |+0.08pp       |
-|MAT           |-3.28pp       |18.06%           |-0.60pp              |+0.02pp       |
-|FIN           |-0.28pp       |21.08%           |+2.42pp              |-0.01pp       |
+|MAT           |-3.29pp       |18.06%           |-0.60pp              |+0.02pp       |
+|FIN           |-0.29pp       |21.08%           |+2.42pp              |-0.01pp       |
 |INDUS         |-0.57pp       |19.96%           |+1.30pp              |-0.01pp       |
 |COMM          |+2.86pp       |17.87%           |-0.79pp              |-0.02pp       |
 |CONS_C        |-0.86pp       |24.10%           |+5.44pp              |-0.05pp       |
 |CONS_D        |+3.00pp       |13.90%           |-4.76pp              |-0.14pp       |
-|HC            |+3.72pp       |14.61%           |-4.05pp              |-0.15pp       |
+|HC            |+3.71pp       |14.61%           |-4.05pp              |-0.15pp       |
 |**Net excess**|              |                 |                     |**+0.71pp/yr**|
 
 **Attribution finding:** Technology accounts for 0.67 of the 0.71 percentage points. The other ten calls add up to +0.04pp: the underweights in ENERGY, RE and UTIL added 0.40pp, and the remaining calls, above all the overweights in HC and CONS_D, took nearly all of it back. The calls on FIN, INDUS, and CONS_C were *wrong* directionally: these sectors beat the benchmark, and the framework’s score did not anticipate it.
@@ -159,64 +160,66 @@ This attribution is consistent with a “concentrated bet on Tech being a high-q
 
 ## 3. Firm-Level Findings — Pooled Sample
 
-The p-values in this section cluster by quarter-end and do not allow for the overlap of one-year returns. They are too small; the coefficients are unaffected.
+Each table shows two p-values. The first clusters by quarter-end, as in version 1.0. The second uses Driscoll-Kraay standard errors with three lags, which also allow for the overlap of one-year returns. The second is the one to rely on; the coefficients are the same.
 
 ### 3.1 Continuous Composite Regression
 
 The primary specification regresses 1-year forward returns on composite score with full controls:
 
-|Sample                        |Composite Coefficient|p (v1.0)   |
-|------------------------------|---------------------|-----------|
-|Global (200 firms, 3,668 obs) |-0.41                |0.040      |
-|US-only (100 firms, 3,260 obs)|-0.33                |0.093      |
+|Sample                        |Composite Coefficient|p, clustered (v1.0)|p, allowing for overlap|
+|------------------------------|---------------------|-------------------|-----------------------|
+|Global (200 firms, 3,668 obs) |-0.41                |0.040              |**0.15**               |
+|US-only (100 firms, 3,260 obs)|-0.34                |0.093              |**0.26**               |
 
-The composite coefficient is *negative* in both samples. Read literally: a 1-point increase in composite score is associated with 0.33-0.41 percentage points *lower* annual forward return, controlling for sector, size, beta, and regime. Because these p-values ignore the overlap of the returns, the significance is overstated in both rows. The global panel is not an independent check either: 3,260 of its 3,668 observations (89%) are the US sample.
+The composite coefficient is *negative* in both samples. Read literally: a 1-point increase in composite score is associated with 0.34-0.41 percentage points *lower* annual forward return, controlling for sector, size, beta, and regime. Allowing for the overlap, neither coefficient is reliably different from zero. The global panel is not an independent check either: 3,260 of its 3,668 observations (89%) are the US sample.
 
 This finding requires careful interpretation. Three readings are defensible:
 
 1. **Mean reversion at the high end.** Highest-composite firms may have already run up by their measurement date, with forward returns mean-reverting lower.
 1. **Efficient markets pricing.** Publicly observable quality characteristics are already priced into market valuations; firms scoring high on observable quality earn risk-adjusted returns equal to or slightly below the market average.
-1. **The composite is partially measuring sector identity.** Robustness check Audit 5 confirms that the composite’s predictive power drops to near zero when sector fixed effects are removed (coefficient flips from -0.33 to +0.03). This indicates that within-sector firm-level signal is approximately null, and the marginal negative coefficient with sector FE reflects a small within-sector mean-reversion effect.
+1. **The composite is partially measuring sector identity.** Robustness check Audit 5 confirms that the composite’s predictive power drops to near zero when sector fixed effects are removed (coefficient flips from -0.34 to +0.03, p=0.72 allowing for overlap). This indicates that within-sector firm-level signal is approximately null, and the marginal negative coefficient with sector FE reflects a small within-sector mean-reversion effect.
 
 ### 3.2 Quartile Dummy Regression — US-Only
 
 Quartile coefficients relative to Q4 (lowest CVM composite) in the US-only sample:
 
-|Quartile    |Coefficient vs Q4|p-value|
-|------------|-----------------|-------|
-|Q1 (highest)|-5.94pp          |0.64   |
-|Q2          |+3.70pp          |0.77   |
-|Q3          |+1.63pp          |0.89   |
+|Quartile    |Coefficient vs Q4|p, clustered|p, allowing for overlap|
+|------------|-----------------|------------|-----------------------|
+|Q1 (highest)|-6.18pp          |0.62        |0.52                   |
+|Q2          |+3.52pp          |0.78        |0.71                   |
+|Q3          |+1.38pp          |0.91        |0.89                   |
 
-None are statistically significant. The Q4 reference contains only 5-6 observations in the US-only sample, limiting statistical power and inflating standard errors. The quartile coefficients should be interpreted as informative about the *absence* of a strong firm-selection signal rather than as precise effect estimates.
+None are statistically significant. The Q4 reference contains only five observations in the US-only sample (Exxon Mobil twice, Chevron, Booking Holdings and NextEra Energy), limiting statistical power and inflating standard errors. The quartile coefficients should be interpreted as informative about the *absence* of a strong firm-selection signal rather than as precise effect estimates.
 
 ### 3.3 Refinement Tests
 
 Three alternative bucket specifications were tested to address quartile imbalance and sector-tier baseline contamination:
 
-|Test                                         |Effect            |p-value|Conclusion            |
-|---------------------------------------------|------------------|-------|----------------------|
-|Above-median vs below-median (Q1+Q2 vs Q3+Q4)|+1.94pp           |0.34   |Not significant       |
-|Tercile T1 vs T3                             |-2.35pp           |0.47   |Not significant       |
-|Composite excluding D8+D9                    |-0.33 (continuous)|0.052* |Marginally significant|
+|Test                                         |Effect            |p, clustered (v1.0)|p, allowing for overlap|Conclusion     |
+|---------------------------------------------|------------------|-------------------|-----------------------|---------------|
+|Above-median vs below-median (Q1+Q2 vs Q3+Q4)|+1.94pp           |0.34               |0.35                   |Not significant|
+|Tercile T1 vs T3                             |-2.35pp           |0.47               |0.64                   |Not significant|
+|Composite excluding D8+D9                    |-0.33 (continuous)|0.052              |0.19                   |Not significant|
 
-The composite-excluding-D8/D9 specification produces a marginally tighter p-value (0.052 vs 0.093 for full composite), consistent with the interpretation that sector-tier dimensions add noise rather than signal at the firm-level regression. This refinement does not change the qualitative finding but documents the marginal contribution of the sector-tier dimensions explicitly.
+Without D8 and D9 the coefficient is nearly the same as for the full composite. Version 1.0 called this specification marginally significant (p = 0.052). Allowing for the overlap, it is not.
 
 -----
 
 ## 4. Firm-Level Findings — Sub-Period Decomposition
 
-The quartile dummy regression re-estimated within each of three regimes. The p-values are those of the May 2026 run and do not allow for overlap:
+The quartile dummy regression re-estimated within each of three regimes. The windows are too short for a correction, so these p-values do not allow for overlap:
 
-|Period                |Q1 vs Reference|p-value (v1.0)|
-|----------------------|---------------|--------------|
-|Pre-COVID (2016-2019) |-7.99pp        |0.18          |
-|COVID era (2020-2021) |+26.10pp       |0.027         |
-|Inflation+ (2022-2025)|-6.30pp        |0.53          |
+|Period                |Q1 vs Reference|p, clustered|Quarter-ends|Reference group          |
+|----------------------|---------------|------------|------------|-------------------------|
+|Pre-COVID (2016-2019) |-7.99pp        |0.18        |14          |Q3 (134 observations)    |
+|COVID era (2020-2021) |+26.10pp       |0.027       |8           |Q4 (**4** observations)  |
+|Inflation+ (2022-2025)|-6.30pp        |0.53        |13          |Q4 (**1** observation)   |
+
+Before COVID, no US observation falls into Q4, so the comparison group there is Q3.
 
 **The COVID-era number is the largest in the study and the least reliable.** During the COVID crisis and recovery, high-CVM US firms returned 26.1 percentage points more over one year than the comparison group. Three things keep this from being a finding:
 
-- **The comparison group is tiny.** The reference is Q4, which holds only five or six firm-quarters in the entire US sample. The coefficient compares a broad group with one or two companies.
+- **The comparison group is tiny.** The reference is Q4, which holds four firm-quarters in this window: two of Exxon Mobil and one each of Chevron and Booking Holdings. The coefficient compares a broad group with three companies.
 - **The window is short.** Eight quarter-ends of overlapping one-year returns cover about two to three separate years.
 - **The p-value is too small.** It uses the normal distribution. With eight clusters, a t-distribution with seven degrees of freedom gives 0.062, before any allowance for overlap.
 
@@ -246,13 +249,13 @@ This highlights a real limitation of structural scoring for forward-return predi
 
 ### 5.3 The Negative Composite Coefficient
 
-The negative coefficient on continuous composite (p=0.04 global, p=0.09 US-only, before allowing for overlap) is the most counterintuitive result. Three explanations were considered:
+The negative coefficient on continuous composite (p=0.15 global, p=0.26 US-only, allowing for overlap) is the most counterintuitive result. Three explanations were considered:
 
 1. Mean reversion at high composite valuations
 1. Efficient pricing of observable quality
 1. Sector-correlation absorption
 
-The robustness check excluding sector FE (Audit 5) supports interpretation 3: composite-without-sector-FE has coefficient +0.03 (p=0.67), suggesting that sector identity absorbs nearly all of the composite’s apparent signal. Within sectors, the small negative coefficient likely reflects mild mean-reversion at the high end. Since the coefficient is not reliably different from zero, it should not be read as a contrarian signal.
+The robustness check excluding sector FE (Audit 5) supports interpretation 3: composite-without-sector-FE has coefficient +0.03 (p=0.72), suggesting that sector identity absorbs nearly all of the composite’s apparent signal. Within sectors, the small negative coefficient likely reflects mild mean-reversion at the high end. Since the coefficient is not reliably different from zero, it should not be read as a contrarian signal.
 
 ### 5.4 Implications for Framework Positioning
 
@@ -270,16 +273,16 @@ This matches how practitioners typically use quality frameworks: as one input am
 
 The findings are subject to the limitations enumerated in the methodology section. The most consequential for interpretation:
 
-- **Overlapping returns.** One-year returns measured every quarter overlap. Corrected p-values for the sector rules come from a simulation; the regression p-values are still uncorrected (see the Correction Notice).
+- **Overlapping returns.** One-year returns measured every quarter overlap. The p-values for the sector rules come from a simulation, those for the pooled regressions from Driscoll-Kraay standard errors. The three windows of Section 4 cannot be corrected in this way.
 - **Exploratory sector test.** The sector backtest was added after the firm-level results were known. It was not specified in advance.
 - **Thin sectors.** RE, UTIL and MAT are one company each and ENERGY three, so four of the eleven “sectors” are single-company or near-single-company returns.
 - **Survivorship.** The universe consists of current index members, which lifts average returns across the whole panel.
-- **Layer weights.** The study was run with weights of 22% for corporate positioning and 18% for the organizational core. The paper and the public tool use 25% and 15%. The difference moves the composite by at most 0.6 points in the 18 reference cases and leaves the order of the sector baselines unchanged.
+- **Layer weights.** The study was run with weights of 22% for corporate positioning and 18% for the organizational core. The paper and the public tool use 25% and 15%. The difference moves the composite by 0.2 points on average and 1.3 at most, and the sector rules and the composite regression lead to the same conclusions with either set.
 - **Dividend-adjusted valuation inputs.** Market capitalization, P/E and P/B use the dividend-adjusted price, which understates past values for firms that have paid dividends since.
 - **Geographic scope.** Primary findings are US-only. Generalization to other geographies, particularly emerging market Asia where the author’s research interest is concentrated, requires separate empirical validation.
 - **Regime specificity.** The 2016-2025 window includes one major crisis (COVID) and is dominated by a tech-favorable bull market regime. The averages may not generalize to extended periods of tech underperformance.
 - **Look-ahead in four dimensions.** D6 and D7 use one current ownership snapshot per firm, held constant over the whole period, and the D8 and D9 sector baselines come from recent sector reports. Past scores therefore contain information from after the observation date. Changes in ownership over time are not captured.
-- **Sector-tier sector-correlation.** D8 and D9 introduce sector-correlated signal into the composite. The robustness check excluding these dimensions produces a marginally tighter result, suggesting some sector contamination.
+- **Sector-tier sector-correlation.** D8 and D9 introduce sector-correlated signal into the composite. The robustness check excluding these dimensions gives nearly the same coefficient.
 - **No transaction-cost modeling.** The sector backtest does not account for transaction costs, taxes, or market-impact frictions. Realized portfolio returns would be lower in live implementation.
 
 -----
