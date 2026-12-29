@@ -114,7 +114,7 @@ Honest about what this study does and doesn't address:
 ## Status
 
 - **Public tool:** [live](https://felixdlanger.github.io/Concentric_Value_Model/), source at [Concentric_Value_Model](https://github.com/FelixDLanger/Concentric_Value_Model)
-- **This repository:** public. The results of May 2026 are corrected as described above. A re-run of notebook 03 on the original data will replace the simulated p-values and add corrected ones for the regressions.
+- **This repository:** public. The results of May 2026 are corrected as described above. A complete re-run of notebook 03 on the archived panel (December 24, 2026) confirms the corrections. The findings (version 1.2) give the p-values that allow for the overlap: from a simulation for the sector rules, with Driscoll-Kraay errors for the regressions.
 
 ## Disclaimer
 
@@ -128,7 +128,7 @@ This is academic research code structured to meet the methodological expectation
 - **Regressions:** optional Driscoll-Kraay errors (`cov="driscoll-kraay"`). Controls without variation are now dropped in every run, not only in verbose ones.
 - **Smaller fixes in notebook 03:** Sharpe ratio and spread no longer annualize one-year returns a second time; the information ratio uses the volatility of the excess return; the attribution uses returns relative to the benchmark; the size of each comparison group is printed.
 - **Parity test:** the JavaScript reference held superseded baselines for progressive practices and failed 17 of 18 cases. Refreshed; all 18 pass.
-- **Documents:** findings and methodology corrected (version 1.1), and this README.
+- **Documents:** findings and methodology corrected (version 1.1), and this README. Version 1.2 adds the figures of a complete re-run on the archived panel.
 
 **v2.5 (May 2026)** — study version: US-only analysis as primary sample, robustness audits, sector backtest
 
